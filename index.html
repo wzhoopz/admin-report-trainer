@@ -51,14 +51,15 @@
         </div>
 
         <div class="chat-input-area">
-          <!-- СКРЫТАЯ ПАНЕЛЬ С ОТВЕТАМИ -->
+          
+          <!-- ПАНЕЛЬ С ОТВЕТАМИ -->
           <div id="templates-drawer" style="display: none; margin-bottom: 10px; background: var(--input-bg); padding: 10px; border-radius: 8px; border: 1px solid var(--accent-orange);">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
               <span style="font-size: 12px; color: var(--text-muted);">Выберите шаблоны (по порядку):</span>
-              <button id="btn-check-inline" class="btn-orange" style="padding: 6px 12px; font-size: 11px;">ОТПРАВИТЬ</button>
+              <button id="btn-check-inline" class="btn-orange" style="padding: 4px 12px; font-size: 11px;">ОТПРАВИТЬ</button>
             </div>
             <div id="inline-templates-grid" style="display: flex; flex-wrap: wrap; gap: 5px; max-height: 150px; overflow-y: auto;">
-              <!-- Кнопки шаблонов -->
+              <!-- Шаблоны будут здесь -->
             </div>
             <div id="inline-feedback" style="margin-top: 8px; font-size: 12px; color: var(--accent-orange); font-weight: bold;"></div>
           </div>
@@ -66,7 +67,7 @@
           <div class="quick-templates">
             <button class="btn-quick">рп путем</button>
             <button class="btn-quick">оффтоп</button>
-            <!-- Кнопка вызова панели с шаблонами -->
+            <!-- Кнопка вызова панели -->
             <button class="btn-quick" id="btn-toggle-templates" style="color: var(--accent-orange); border-color: var(--accent-orange);">...</button>
           </div>
           
