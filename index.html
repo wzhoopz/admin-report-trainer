@@ -46,28 +46,26 @@
           </div>
         </div>
 
-        <div class="chat-area" id="chat-area">
-          <!-- Сообщения будут добавляться сюда -->
-        </div>
+        <!-- СЮДА ВЫВОДЯТСЯ СООБЩЕНИЯ -->
+        <div class="chat-area" id="chat-area"></div>
 
         <div class="chat-input-area">
           
           <!-- ПАНЕЛЬ С ОТВЕТАМИ -->
           <div id="templates-drawer" style="display: none; margin-bottom: 10px; background: var(--input-bg); padding: 10px; border-radius: 8px; border: 1px solid var(--accent-orange);">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
-              <span style="font-size: 12px; color: var(--text-muted);">Выберите шаблоны (по порядку):</span>
-              <button id="btn-check-inline" class="btn-orange" style="padding: 4px 12px; font-size: 11px;">ОТПРАВИТЬ</button>
+              <span id="step-title" style="font-size: 12px; color: var(--accent-orange); font-weight: bold;">Шаг 1</span>
+              <button id="btn-undo-step" class="btn-outline" style="padding: 4px 8px; font-size: 10px;">СБРОСИТЬ ОШИБКУ</button>
             </div>
             <div id="inline-templates-grid" style="display: flex; flex-wrap: wrap; gap: 5px; max-height: 150px; overflow-y: auto;">
-              <!-- Шаблоны будут здесь -->
+              <!-- Кнопки шаблонов -->
             </div>
-            <div id="inline-feedback" style="margin-top: 8px; font-size: 12px; color: var(--accent-orange); font-weight: bold;"></div>
           </div>
 
           <div class="quick-templates">
             <button class="btn-quick">рп путем</button>
             <button class="btn-quick">оффтоп</button>
-            <!-- Кнопка вызова панели -->
+            <!-- Кнопка вызова панели с шаблонами -->
             <button class="btn-quick" id="btn-toggle-templates" style="color: var(--accent-orange); border-color: var(--accent-orange);">...</button>
           </div>
           
@@ -103,7 +101,7 @@
           <button class="btn-dark">МУТ ЗА ЖАЛОБУ</button>
           <button class="btn-dark">ТЕЛЕПОРТИРОВАТЬСЯ К ИГРОКУ</button>
           <button class="btn-dark">ТЕЛЕПОРТИРОВАТЬСЯ К СЕБЕ</button>
-          <button class="btn-orange" id="btn-watch">НАБЛЮДАТЬ</button>
+          <button class="btn-orange" id="btn-watch">НАЧАТЬ ТРЕНАЖЁР</button>
         </div>
       </section>
     </main>
