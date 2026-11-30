@@ -19,7 +19,6 @@ document.addEventListener('DOMContentLoaded', () => {
       document.getElementById('login-screen').style.display = 'none';
       document.getElementById('main-app').style.display = 'flex';
       
-      // Очищаем чат перед стартом
       document.getElementById('chat-area').innerHTML = '';
       startScenario(0);
     });
@@ -78,7 +77,7 @@ function startScenario(index) {
         <div class="msg-avatar">👤</div>
         <div class="msg-bubble">
           <div class="msg-info"><span class="msg-name">Система</span></div>
-          Поздравляем! Вы прошли все сценарии тренажёра. Можете обновить страницу, чтобы начать заново.
+          Поздравляем! Вы прошли все сценарии тренажёра. Обновите страницу, чтобы начать заново.
         </div>
       </div>`;
     drawer.style.display = 'none';
@@ -137,7 +136,7 @@ function renderTemplates() {
 
 function updateInlineFeedback() {
   const names = userSequence.map(id => TEMPLATES[id].name).join(' -> ');
-  inlineFeedback.innerHTML = `<span style="color: #ff5e3a;">Ваш выбор:</span> ${names || 'пусто'}`;
+  inlineFeedback.innerHTML = `<span style="color: #ff5e3a; font-weight: bold;">Ваш выбор:</span> ${names || 'пусто'}`;
 }
 
 // Кнопка "Отправить в чат" (Проверка ответа)
