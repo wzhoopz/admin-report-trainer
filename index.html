@@ -51,12 +51,26 @@
         </div>
 
         <div class="chat-input-area">
+          
+          <!-- СКРЫТАЯ ПАНЕЛЬ С ОТВЕТАМИ -->
+          <div id="templates-drawer" class="templates-drawer" style="display: none; margin-bottom: 10px; background: var(--input-bg); padding: 10px; border-radius: 8px; border: 1px solid var(--accent-orange);">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+              <span style="font-size: 12px; color: var(--text-muted);">Выберите шаблон (по порядку):</span>
+              <button id="btn-check-inline" class="btn-orange" style="padding: 4px 12px; font-size: 11px;">ОТПРАВИТЬ В ЧАТ</button>
+            </div>
+            <div id="inline-templates-grid" style="display: flex; flex-wrap: wrap; gap: 5px; max-height: 150px; overflow-y: auto;">
+              <!-- Шаблоны будут здесь -->
+            </div>
+            <div id="inline-feedback" style="margin-top: 8px; font-size: 12px; color: var(--accent-orange);"></div>
+          </div>
+
           <div class="quick-templates">
             <button class="btn-quick">рп путем</button>
             <button class="btn-quick">оффтоп</button>
-            <button class="btn-quick">report 2</button>
-            <button class="btn-quick">...</button>
+            <!-- Кнопка вызова панели -->
+            <button class="btn-quick" id="btn-toggle-templates" style="color: var(--accent-orange); border-color: var(--accent-orange);">...</button>
           </div>
+          
           <div class="input-wrapper">
             <input type="text" placeholder="Введите сообщение..." maxlength="128" id="msg-input">
             <span class="char-count">0 / 128</span>
@@ -72,7 +86,7 @@
         <div class="player-profile">
           <div class="player-avatar">ID</div>
           <div class="player-details">
-            <div class="player-name">Ilya_Domododedovo</div>
+            <div class="player-name">Stich_Mortan</div>
             <div class="player-id">ID аккаунта: <span>198016</span></div>
           </div>
         </div>
@@ -93,31 +107,6 @@
         </div>
       </section>
     </main>
-  </div>
-
-  <!-- МОДАЛЬНОЕ ОКНО ДЛЯ ТРЕНАЖЁРА -->
-  <div class="modal-overlay" id="trainer-modal">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h3>Тренажёр: Выберите верные шаблоны</h3>
-        <button class="modal-close" id="modal-close">✕</button>
-      </div>
-      <div class="modal-body">
-        <p id="scenario-desc" style="margin-bottom: 10px; color: var(--text-muted);"></p>
-        <div class="templates-grid" id="templates-grid">
-          <!-- Шаблоны будут добавлены через JS -->
-        </div>
-        <div class="sequence-display">
-          <h4>Ваша последовательность:</h4>
-          <div id="sequence-list" class="sequence-list"></div>
-        </div>
-        <div id="feedback" class="feedback hidden"></div>
-      </div>
-      <div class="modal-footer">
-        <button class="btn-outline" id="btn-undo">Убрать</button>
-        <button class="btn-orange" id="btn-check">Проверить</button>
-      </div>
-    </div>
   </div>
 
   <script src="data.js"></script>
