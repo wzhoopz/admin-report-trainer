@@ -2,8 +2,8 @@ const GOOGLE_SHEET_URL = "https://script.google.com/macros/s/AKfycbzQqg35X28boKA
 
 let currentNickname = "";
 let currentScenarioIndex = 0;
-let userSequence = [];
-let isLocked = false;
+let currentStepIndex = 0; // На каком шаге диалога мы находимся
+let isFinished = false;
 
 // ==== АВТОРИЗАЦИЯ ====
 document.addEventListener('DOMContentLoaded', () => {
@@ -19,7 +19,6 @@ document.addEventListener('DOMContentLoaded', () => {
       document.getElementById('login-screen').style.display = 'none';
       document.getElementById('main-app').style.display = 'flex';
       
-      document.getElementById('chat-area').innerHTML = '';
       startScenario(0);
     });
   }
@@ -32,17 +31,12 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 // ==== ОТПРАВКА В ТАБЛИЦУ ====
-async function sendToGoogleSheets(scenarioTitle, userSeq, correctSeq, isCorrect) {
+async function sendToGoogleSheets(scenarioTitle, isCorrect) {
   if (!GOOGLE_SHEET_URL) return;
-  const userSeqNames = userSeq.map(id => TEMPLATES[id].name).join(' -> ');
-  const correctSeqNames = correctSeq.map(id => TEMPLATES[id].name).join(' -> ');
-
   const payload = {
     nickname: currentNickname,
     scenario: scenarioTitle,
-    userSequence: userSeqNames || "Пусто",
-    correctSequence: correctSeqNames,
-    isCorrect: isCorrect
+    isCorrect: isCorrect ? "Прошел" : "Ошибся"
   };
 
   try {
@@ -60,41 +54,56 @@ async function sendToGoogleSheets(scenarioTitle, userSeq, correctSeq, isCorrect)
 // ==== ЛОГИКА ТРЕНАЖЁРА ====
 const chatArea = document.getElementById('chat-area');
 const inlineGrid = document.getElementById('inline-templates-grid');
-const inlineFeedback = document.getElementById('inline-feedback');
 const drawer = document.getElementById('templates-drawer');
+const stepTitle = document.getElementById('step-title');
 
-// Кнопка "..." открывает/закрывает панель
 document.getElementById('btn-toggle-templates').onclick = () => {
-  if (isLocked) return;
+  if (isFinished) return;
   drawer.style.display = drawer.style.display === 'none' ? 'block' : 'none';
 };
 
-// Запуск сценария
+document.getElementById('btn-undo-step').onclick = () => {
+  if (isFinished || currentStepIndex === 0) return;
+  // Удаляем последнее сообщение админа из чата
+  const msgs = chatArea.querySelectorAll('.message.admin');
+  if (msgs.length > 0) {
+    msgs[msgs.length - 1].remove();
+  }
+  currentStepIndex--;
+  updateStepTitle();
+  renderTemplates();
+};
+
+// Запуск нового обращения (очищает чат)
 function startScenario(index) {
   if (index >= SCENARIOS.length) {
-    chatArea.innerHTML += `
+    chatArea.innerHTML = `
       <div class="message">
         <div class="msg-avatar">👤</div>
         <div class="msg-bubble">
           <div class="msg-info"><span class="msg-name">Система</span></div>
-          Поздравляем! Вы прошли все сценарии. Обновите страницу, чтобы начать заново.
+          Поздравляем! Вы прошли все обращения. Нажмите «НАЧАТЬ ТРЕНАЖЁР» справа, чтобы начать заново.
         </div>
       </div>`;
     drawer.style.display = 'none';
+    isFinished = true;
     return;
   }
 
   const sc = SCENARIOS[index];
   currentScenarioIndex = index;
-  userSequence = [];
-  isLocked = false;
-  inlineFeedback.innerHTML = "";
+  currentStepIndex = 0;
+  isFinished = false;
   drawer.style.display = 'none';
 
-  // Добавляем сообщение игрока
+  // ОЧИЩАЕМ ЧАТ (новое окно)
+  chatArea.innerHTML = '';
+  
+  // Пишем сообщение от игрока
   addMessageToChat('Игрок', sc.playerMessage, false);
   
-  // Рендерим кнопки шаблонов
+  // Показываем шаблоны для первого шага
+  updateStepTitle();
   renderTemplates();
 }
 
@@ -118,6 +127,10 @@ function addMessageToChat(author, text, isAdmin = true) {
   chatArea.scrollTop = chatArea.scrollHeight;
 }
 
+function updateStepTitle() {
+  stepTitle.textContent = `Шаг ${currentStepIndex + 1} (выберите ответ)`;
+}
+
 function renderTemplates() {
   inlineGrid.innerHTML = '';
   Object.values(TEMPLATES).forEach(tpl => {
@@ -125,54 +138,45 @@ function renderTemplates() {
     btn.className = 'btn-quick';
     btn.style.margin = '2px';
     btn.textContent = tpl.name;
-    btn.onclick = () => {
-      if (isLocked) return;
-      userSequence.push(tpl.id);
-      updateInlineFeedback();
-    };
+    btn.onclick = () => handleUserChoice(tpl);
     inlineGrid.appendChild(btn);
   });
 }
 
-function updateInlineFeedback() {
-  const names = userSequence.map(id => TEMPLATES[id].name).join(' -> ');
-  inlineFeedback.innerHTML = `<span style="color: #ff5e3a; font-weight: bold;">Ваш выбор:</span> ${names || 'пусто'}`;
+// Обработка нажатия на шаблон
+function handleUserChoice(tpl) {
+  if (isFinished) return;
+  
+  const sc = SCENARIOS[currentScenarioIndex];
+  const correctId = sc.correctSequence[currentStepIndex];
+
+  if (tpl.id === correctId) {
+    // ОТВЕТ ВЕРНЫЙ
+    addMessageToChat('Вы (Админ)', tpl.text, true);
+    currentStepIndex++;
+    
+    // Если это был последний шаг
+    if (currentStepIndex >= sc.correctSequence.length) {
+      drawer.style.display = 'none';
+      sendToGoogleSheets(sc.title, true);
+      
+      // Ждем 2 секунды и запускаем новый сценарий (новое окно)
+      setTimeout(() => {
+        startScenario(currentScenarioIndex + 1);
+      }, 2000);
+      
+    } else {
+      // Иначе готовим следующий шаг
+      updateStepTitle();
+    }
+  } else {
+    // ОТВЕТ НЕВЕРНЫЙ
+    addMessageToChat('Система', '❌ Ошибка! Этот шаблон здесь не подходит. Попробуйте другой.', false);
+    sendToGoogleSheets(sc.title, false);
+  }
 }
 
-// Кнопка "Отправить" (Проверка ответа)
-document.getElementById('btn-check-inline').onclick = () => {
-  if (isLocked || userSequence.length === 0) return;
-  
-  const currentSc = SCENARIOS[currentScenarioIndex];
-  const correct = currentSc.correctSequence;
-  const isCorrect = userSequence.length === correct.length && 
-                    userSequence.every((val, i) => val === correct[i]);
-
-  // Отправляем в гугл таблицу
-  sendToGoogleSheets(currentSc.title, userSequence, correct, isCorrect);
-  
-  // Закрываем панель выбора
-  drawer.style.display = 'none';
-
-  if (isCorrect) {
-    isLocked = true;
-    
-    // Поочередно выводим ответы (шаблоны) в чат с задержкой
-    userSequence.forEach((tplId, i) => {
-      setTimeout(() => {
-        addMessageToChat('Вы (Админ)', TEMPLATES[tplId].text, true);
-      }, i * 800);
-    });
-
-    // Через пару секунд после последнего сообщения запускаем следующий сценарий
-    setTimeout(() => {
-      startScenario(currentScenarioIndex + 1);
-    }, 2000 + userSequence.length * 800);
-
-  } else {
-    // Если ошибка — выводим сообщение и даем попробовать снова
-    addMessageToChat('Система', '❌ Ошибка: неверная последовательность. Попробуйте еще раз.', false);
-    userSequence = [];
-    inlineFeedback.innerHTML = "";
-  }
+// Кнопка сброса/старта справа
+document.getElementById('btn-watch').onclick = () => {
+  startScenario(0);
 };
