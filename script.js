@@ -77,7 +77,7 @@ function startScenario(index) {
         <div class="msg-avatar">👤</div>
         <div class="msg-bubble">
           <div class="msg-info"><span class="msg-name">Система</span></div>
-          Поздравляем! Вы прошли все сценарии тренажёра. Обновите страницу, чтобы начать заново.
+          Поздравляем! Вы прошли все сценарии. Обновите страницу, чтобы начать заново.
         </div>
       </div>`;
     drawer.style.display = 'none';
@@ -139,7 +139,7 @@ function updateInlineFeedback() {
   inlineFeedback.innerHTML = `<span style="color: #ff5e3a; font-weight: bold;">Ваш выбор:</span> ${names || 'пусто'}`;
 }
 
-// Кнопка "Отправить в чат" (Проверка ответа)
+// Кнопка "Отправить" (Проверка ответа)
 document.getElementById('btn-check-inline').onclick = () => {
   if (isLocked || userSequence.length === 0) return;
   
