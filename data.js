@@ -1,9 +1,9 @@
 const TEMPLATES = {
   start: { id: "start", name: "Начало", text: "Здравствуйте! Приступаю к рассмотрению вашего обращения.", triggers: ["любое обращение"] },
-  close: { id: "close", name: "Закрытие / Конец", text: "Я закрываю ваше обращение, приятной игры!", triggers: ["игрок не отвечает", "вопросов нет"] },
+  close: { id: "close", name: "Закрытие / Конец", text: "Я закрываю ваше обращение, приятной игры!", triggers: ["завершение диалога"] },
   whatHappened: { id: "whatHappened", name: "Что случилось?", text: "Расскажите, что у вас случилось?", triggers: ["непонятное обращение"] },
   questions: { id: "questions", name: "Вопросы", text: "У вас остались какие-то вопросы?", triggers: ["вопрос решён"] },
-  sp: { id: "sp", name: "Слежка / sp", text: "Слежу за игроком.", triggers: ["жалоба на игрока", "просьба помочь"] },
+  sp: { id: "sp", name: "Слежка / sp", text: "Слежу за игроком.", triggers: ["просьба проследить за нарушителем"] },
   noViolations: { id: "noViolations", name: "Нарушений нет", text: "При мне нарушений не выявлено. Если у вас есть доказательства, оставьте жалобу на форуме.", triggers: ["слежка без нарушений"] },
   forumDispleased: { id: "forumDispleased", name: "Форум (недоволен)", text: "Если вы не довольны работой администрации, то напишите жалобу на форум.", triggers: ["не согласен с наказанием"] },
   forumPlayer: { id: "forumPlayer", name: "Форум (игрок)", text: "Данное нарушение рассматривается только на форуме. Оставьте жалобу там.", triggers: ["нрп обман"] },
@@ -14,16 +14,88 @@ const TEMPLATES = {
 };
 
 const SCENARIOS = [
-  { id: 1, title: "Игрок пишет: «Помогите»", playerMessage: "Помогите", correctSequence: ["start", "sp"], explanation: "После шаблона «Начало» сразу заходим в слежку." },
-  { id: 2, title: "Игрок пишет: «Меня обманули при сделке»", playerMessage: "Меня обманули при сделке, помогите", correctSequence: ["start", "deal"], explanation: "Просьба проследить за сделкой → шаблон «Сделка»." },
-  { id: 3, title: "Игрок пишет: «Хочу починить машину»", playerMessage: "Хочу починить машину", correctSequence: ["start", "repair"], explanation: "Просьба починить/заправить → шаблон «Чин»." },
-  { id: 4, title: "Игрок жалуется на другого игрока", playerMessage: "Игрок ID 123 нарушает правила", correctSequence: ["start", "sp"], explanation: "Жалоба на игрока → шаблон «Слежка»." },
-  { id: 5, title: "После слежки нарушений нет", playerMessage: "Он читерит!", correctSequence: ["start", "sp", "noViolations"], explanation: "Слежка без нарушений → шаблон «Нарушений нет»." },
-  { id: 6, title: "Игрок недоволен наказанием", playerMessage: "Почему меня забанили? Я не согласен!", correctSequence: ["start", "forumDispleased"], explanation: "Не согласен с наказанием → шаблон «Форум (недоволен)»." },
-  { id: 7, title: "НРП обман", playerMessage: "Он меня нрп обманул", correctSequence: ["start", "forumPlayer"], explanation: "НРП обман → шаблон «Форум (игрок)»." },
-  { id: 8, title: "Непонятное обращение", playerMessage: "У меня проблема", correctSequence: ["start", "whatHappened"], explanation: "Непонятное обращение → шаблон «Что случилось?»." },
-  { id: 9, title: "Вопрос решён", playerMessage: "Спасибо, помогли", correctSequence: ["start", "questions"], explanation: "Вопрос решён → шаблон «Вопросы»." },
-  { id: 10, title: "Бред в адекватной формулировке", playerMessage: "Расскажите мне про курс доллара", correctSequence: ["start", "offTopic"], explanation: "Бред → шаблон «Не по теме»." },
-  { id: 11, title: "Игрок продолжает не по теме", playerMessage: "Ну расскажите, пожалуйста", correctSequence: ["start", "offTopic", "offTopic2"], explanation: "Игнор → шаблон «Не по теме x2»." },
-  { id: 12, title: "Игрок не отвечает", playerMessage: "… (молчание)", correctSequence: ["start", "close"], explanation: "Игрок не отвечает → шаблон «Закрытие»." }
+  { 
+    id: 1, 
+    title: "Игрок пишет: «Помогите» (без контекста)", 
+    playerMessage: "Помогите", 
+    correctSequence: ["start", "whatHappened", "close"], 
+    explanation: "Сначала «Начало». Так как непонятно, что нужно, спрашиваем «Что случилось?» и закрываем." 
+  },
+  { 
+    id: 2, 
+    title: "Игрок пишет: «Меня обманули при сделке»", 
+    playerMessage: "Меня обманули при сделке, помогите", 
+    correctSequence: ["start", "deal", "close"], 
+    explanation: "Просьба по сделке → «Сделка», затем закрываем." 
+  },
+  { 
+    id: 3, 
+    title: "Игрок пишет: «Хочу починить машину»", 
+    playerMessage: "Хочу починить машину", 
+    correctSequence: ["start", "repair", "close"], 
+    explanation: "Просьба починить → «Чин», затем закрываем." 
+  },
+  { 
+    id: 4, 
+    title: "Жалоба на нарушителя с просьбой проследить", 
+    playerMessage: "Игрок ID 123 нарушает правила, проследите за ним", 
+    correctSequence: ["start", "sp", "close"], 
+    explanation: "Просьба проследить → «Слежка / sp», затем закрываем." 
+  },
+  { 
+    id: 5, 
+    title: "Слежка не выявила нарушений", 
+    playerMessage: "Он читерит! Проверьте его", 
+    correctSequence: ["start", "sp", "noViolations", "close"], 
+    explanation: "Слежка без нарушений → «Нарушений нет», затем закрываем." 
+  },
+  { 
+    id: 6, 
+    title: "Игрок недоволен наказанием", 
+    playerMessage: "Почему меня забанили? Я не согласен!", 
+    correctSequence: ["start", "forumDispleased", "close"], 
+    explanation: "Не согласен с наказанием → «Форум (недоволен)», затем закрываем." 
+  },
+  { 
+    id: 7, 
+    title: "НРП обман", 
+    playerMessage: "Он меня нрп обманул", 
+    correctSequence: ["start", "forumPlayer", "close"], 
+    explanation: "НРП обман → «Форум (игрок)», затем закрываем." 
+  },
+  { 
+    id: 8, 
+    title: "Непонятное обращение", 
+    playerMessage: "У меня проблема", 
+    correctSequence: ["start", "whatHappened", "close"], 
+    explanation: "Непонятное обращение → «Что случилось?», затем закрываем." 
+  },
+  { 
+    id: 9, 
+    title: "Вопрос решён", 
+    playerMessage: "Спасибо, помогли", 
+    correctSequence: ["start", "questions", "close"], 
+    explanation: "Вопрос решён → «Вопросы», затем закрываем." 
+  },
+  { 
+    id: 10, 
+    title: "Бред в адекватной формулировке", 
+    playerMessage: "Расскажите мне про курс доллара", 
+    correctSequence: ["start", "offTopic", "close"], 
+    explanation: "Бред → «Не по теме», затем закрываем." 
+  },
+  { 
+    id: 11, 
+    title: "Игрок продолжает не по теме", 
+    playerMessage: "Ну расскажите, пожалуйста", 
+    correctSequence: ["start", "offTopic", "offTopic2", "close"], 
+    explanation: "Игнор → «Не по теме x2», затем закрываем." 
+  },
+  { 
+    id: 12, 
+    title: "Игрок не отвечает", 
+    playerMessage: "… (молчание)", 
+    correctSequence: ["start", "close"], 
+    explanation: "Игрок не отвечает → сразу закрываем." 
+  }
 ];
