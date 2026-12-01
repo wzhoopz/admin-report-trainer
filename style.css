@@ -1,122 +1,127 @@
-const NICKNAMES = ["Muhammad_Tom", "Stich_Mortan", "Ilya_Domododedovo", "Artur_Black", "John_Wick", "Nikita_Belov", "Oleg_Tinkoff", "Vladimir_Putin", "Danil_Mironov", "Egor_Kreed", "Alex_Mercer", "Denis_Petrov", "Kirill_Smirnov", "Maxim_Kuznetsov"];
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 
-const TEMPLATES = {
-  start: { id: "start", name: "начало", text: "Здравствуйте! Приступаю к рассмотрению вашего обращения." },
-  close: { id: "close", name: "конец", text: "Я закрываю ваше обращение, приятной игры!" },
-  whatHappened: { id: "whatHappened", name: "Что случилось?", text: "Расскажите, что у вас случилось?" },
-  questions: { id: "questions", name: "Вопросы", text: "У вас остались какие-то вопросы?" },
-  sp: { id: "sp", name: "слежка", text: "Слежу за игроком." },
-  noViolations: { id: "noViolations", name: "Нарушений нет", text: "При мне нарушений не выявлено. Если у вас есть доказательства, оставьте жалобу на форуме." },
-  forumDispleased: { id: "forumDispleased", name: "Форум (недоволен)", text: "Если вы не довольны работой администрации, то напишите жалобу на форум." },
-  forumPlayer: { id: "forumPlayer", name: "Форум (игрок)", text: "Данное нарушение рассматривается только на форуме. Оставьте жалобу там." },
-  repair: { id: "repair", name: "чин", text: "Для решения проблемы воспользуйтесь игровыми системами call 090 или gps-Ближайшие места." },
-  offTopic: { id: "offTopic", name: "Не по теме", text: "Ваше обращение составлено не по теме." },
-  offTopic2: { id: "offTopic2", name: "Не по теме x2", text: "Повторяю: обращение не по теме. Если вы продолжите, то оно будет закрыто." },
-  deal: { id: "deal", name: "сделка", text: "Фиксируйте сделку под фрапс, в случае обмана напишите жалобу на форум." },
-  askId: { id: "askId", name: "Уточнить ID", text: "Уточните ID нарушителя." },
-  punished: { id: "punished", name: "Игрок наказан", text: "Нарушитель был наказан." },
-  spawn: { id: "spawn", name: "Спавн", text: "Я вас заспавнил. Будьте аккуратнее." }
-};
+* { box-sizing: border-box; margin: 0; padding: 0; }
 
-const SCENARIOS = [
-  { 
-    id: 1, title: "Помогите (игрок уехал)", playerMessage: "Помогите пожалуйста", 
-    steps: [
-      { correct: "start", playerReply: "Привет, у меня колесо спустило." },
-      { correct: "close", playerReply: "Спасибо, я уже сам починил, поехал!" }
-    ]
-  },
-  { 
-    id: 2, title: "Обманули", playerMessage: "Меня обманули на деньги", 
-    steps: [
-      { correct: "start", playerReply: "Я дал ему 50к, а он скрылся." },
-      { correct: "forumPlayer", playerReply: "Ага, понял, пойду писать на форум." },
-      { correct: "close", playerReply: "Спасибо за информацию." }
-    ]
-  },
-  { 
-    id: 3, title: "ДМ (Нарушитель)", playerMessage: "Помогите, 123 дм нарушает", 
-    steps: [
-      { correct: "start", playerReply: "Он стреляет по всем без причины." },
-      { correct: "sp", playerReply: "Хорошо, жду." },
-      { correct: "punished", playerReply: "Спасибо, что разобрались." },
-      { correct: "close", playerReply: "Приятной игры." }
-    ]
-  },
-  { 
-    id: 4, title: "Читер (без ID)", playerMessage: "Он читер, сделайте что-нибудь", 
-    steps: [
-      { correct: "start", playerReply: "Летает по воздуху на машине." },
-      { correct: "askId", playerReply: "Айди 456 вроде, точно не помню." },
-      { correct: "sp", playerReply: "Ок, смотрю за ним." },
-      { correct: "noViolations", playerReply: "Понял, напишу на форум с видео." },
-      { correct: "close", playerReply: "Спасибо за помощь." }
-    ]
-  },
-  { 
-    id: 5, title: "Починить", playerMessage: "Почините машину пожалуйста", 
-    steps: [
-      { correct: "start", playerReply: "Она перевернулась на трассе." },
-      { correct: "repair", playerReply: "Сейчас вызову механика." },
-      { correct: "close", playerReply: "Спасибо, все работает." }
-    ]
-  },
-  { 
-    id: 6, title: "Бред", playerMessage: "Какой сегодня курс доллара?", 
-    steps: [
-      { correct: "start", playerReply: "Ну так что там с долларом?" },
-      { correct: "offTopic", playerReply: "Почему не по теме? Я просто спросил." },
-      { correct: "offTopic2", playerReply: "Ладно, понял." },
-      { correct: "close", playerReply: "Пока." }
-    ]
-  },
-  { 
-    id: 7, title: "Сделка", playerMessage: "Сделка на 1кк, обманут", 
-    steps: [
-      { correct: "start", playerReply: "Он обещал перевести, но кинул." },
-      { correct: "deal", playerReply: "Ага, нужно было фрапсить..." },
-      { correct: "close", playerReply: "Понял." }
-    ]
-  },
-  { 
-    id: 8, title: "Недоволен админом", playerMessage: "Почему меня забанили? Я не согласен!", 
-    steps: [
-      { correct: "start", playerReply: "Я ничего не нарушал!" },
-      { correct: "forumDispleased", playerReply: "Ладно, напишу жалобу." },
-      { correct: "close", playerReply: "До свидания." }
-    ]
-  },
-  { 
-    id: 9, title: "Вода (дальнобойщик)", playerMessage: "Я дальнобойщик, упал в воду, достаньте", 
-    steps: [
-      { correct: "start", playerReply: "Я с грузом, не могу выбраться." },
-      { correct: "spawn", playerReply: "Спасибо!" },
-      { correct: "close", playerReply: "Поехал дальше." }
-    ]
-  },
-  { 
-    id: 10, title: "Вода (обычный)", playerMessage: "Я в воде, помогите", 
-    steps: [
-      { correct: "start", playerReply: "Упал с моста." },
-      { correct: "spawn", playerReply: "Спасибо, что вытащили." },
-      { correct: "close", playerReply: "Приятной игры." }
-    ]
-  },
-  { 
-    id: 11, title: "Оскорбления", playerMessage: "Он меня оскорбляет в чате", 
-    steps: [
-      { correct: "start", playerReply: "Пишет всякие гадости." },
-      { correct: "sp", playerReply: "Смотрю." },
-      { correct: "punished", playerReply: "Спасибо, заблокировали." },
-      { correct: "close", playerReply: "Хорошего дня." }
-    ]
-  },
-  { 
-    id: 12, title: "Спросил про вопросы", playerMessage: "У меня все", 
-    steps: [
-      { correct: "start", playerReply: "Спасибо за помощь." },
-      { correct: "questions", playerReply: "Нет, вопросов больше нет." },
-      { correct: "close", playerReply: "До свидания." }
-    ]
-  }
-];
+:root {
+  --bg-dark: #0f1015;
+  --panel-bg: #16181e;
+  --panel-border: #2a2d36;
+  --text-main: #ffffff;
+  --text-muted: #8b8e98;
+  --accent-orange: #ff5e3a;
+  --accent-orange-hover: #e04f2d;
+  --badge-bg: #3a2a1a;
+  --badge-text: #d08e4a;
+  --input-bg: #1e2027;
+  --chat-msg-bg: #1e2027;
+}
+
+body {
+  font-family: 'Inter', sans-serif;
+  background-color: var(--bg-dark);
+  color: var(--text-main);
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* ===== HEADER ===== */
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 15px 25px;
+  background-color: var(--bg-dark);
+}
+
+.header-left { display: flex; align-items: center; gap: 15px; }
+header h1 { font-size: 20px; font-weight: 700; letter-spacing: 0.5px; }
+header h1 span { color: var(--accent-orange); }
+
+.info-icon {
+  width: 24px; height: 24px; border: 2px solid var(--panel-border); border-radius: 4px;
+  display: flex; align-items: center; justify-content: center; font-weight: bold; color: var(--text-muted); font-size: 14px;
+}
+
+.close-icon { color: var(--accent-orange); font-size: 24px; cursor: pointer; font-weight: bold; }
+
+/* ===== LAYOUT ===== */
+.layout { display: flex; gap: 20px; padding: 0 25px 25px; flex: 1; overflow: hidden; }
+.panel { background-color: var(--panel-bg); border: 1px solid var(--panel-border); border-radius: 12px; display: flex; flex-direction: column; }
+.chat-panel { flex: 2.5; }
+
+.chat-header { display: flex; justify-content: space-between; align-items: center; padding: 20px; border-bottom: 1px solid var(--panel-border); }
+.report-title h2 { font-size: 18px; font-weight: 600; margin-bottom: 4px; }
+.report-status { font-size: 13px; color: var(--text-muted); }
+.chat-actions { display: flex; align-items: center; gap: 10px; }
+
+.badge.in-work { background-color: var(--badge-bg); color: var(--badge-text); padding: 6px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+
+.btn-outline { background: transparent; border: 1px solid var(--panel-border); color: var(--text-main); padding: 8px 16px; border-radius: 6px; font-size: 11px; font-weight: 600; cursor: pointer; transition: 0.2s; }
+.btn-outline:hover { background-color: var(--panel-border); }
+
+/* ===== CHAT ===== */
+.chat-area { flex: 1; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 15px; }
+.message { display: flex; gap: 15px; max-width: 80%; }
+.message.admin { align-self: flex-end; flex-direction: row-reverse; }
+
+.msg-avatar { width: 35px; height: 35px; border-radius: 50%; background-color: var(--input-bg); border: 1px solid var(--panel-border); display: flex; align-items: center; justify-content: center; font-size: 16px; }
+.msg-bubble { background-color: var(--chat-msg-bg); padding: 12px 16px; border-radius: 8px; font-size: 14px; line-height: 1.4; position: relative; }
+.message.admin .msg-bubble { background-color: #2c221a; border: 1px solid #4a3322; }
+.msg-info { display: flex; justify-content: space-between; margin-bottom: 5px; font-size: 12px; }
+.msg-name { font-weight: 600; }
+.msg-time { color: var(--text-muted); margin-left: 10px; }
+.message.admin .msg-name { color: var(--accent-orange); }
+
+/* ===== INPUT AREA ===== */
+.chat-input-area { padding: 20px; border-top: 1px solid var(--panel-border); display: flex; flex-direction: column; gap: 12px; }
+.quick-templates { display: flex; gap: 8px; }
+
+.btn-quick {
+  background: transparent; border: 1px solid var(--panel-border); color: var(--text-main);
+  padding: 8px 16px; border-radius: 6px; font-size: 13px; font-weight: 500; cursor: pointer; transition: 0.2s;
+  flex: 1; text-align: center;
+}
+.btn-quick:hover { border-color: var(--accent-orange); }
+
+/* Стили для выдвижной панели */
+.templates-grid button {
+  background: var(--bg-dark); border: 1px solid var(--panel-border); color: var(--text-main);
+  padding: 8px; border-radius: 6px; font-size: 12px; cursor: pointer; transition: 0.2s;
+}
+.templates-grid button:hover { border-color: var(--accent-orange); }
+
+.input-wrapper {
+  display: flex; align-items: center; background-color: var(--input-bg); border: 1px solid var(--panel-border);
+  border-radius: 8px; padding: 0 15px; height: 45px;
+}
+.input-wrapper input { flex: 1; background: transparent; border: none; color: var(--text-main); font-size: 14px; outline: none; font-family: inherit; }
+.char-count { color: var(--text-muted); font-size: 12px; margin-right: 15px; }
+
+.btn-send {
+  background-color: var(--accent-orange); color: white; border: none; border-radius: 6px;
+  padding: 10px 20px; font-weight: 600; font-size: 12px; cursor: pointer; height: 100%; transition: 0.2s;
+}
+.btn-send:hover { background-color: var(--accent-orange-hover); }
+
+/* ===== INFO PANEL ===== */
+.info-panel { flex: 1; padding: 20px; }
+.info-title { font-size: 14px; font-weight: 600; letter-spacing: 1px; margin-bottom: 20px; }
+.player-profile { display: flex; align-items: center; gap: 15px; margin-bottom: 25px; }
+
+.player-avatar { width: 50px; height: 50px; border-radius: 50%; border: 2px solid var(--panel-border); display: flex; align-items: center; justify-content: center; font-weight: bold; color: var(--text-muted); font-size: 14px; }
+.player-name { font-size: 16px; font-weight: 600; }
+.player-id { font-size: 12px; color: var(--text-muted); }
+.player-stats { display: flex; flex-direction: column; gap: 15px; margin-bottom: 30px; }
+
+.stat-row { display: flex; justify-content: space-between; font-size: 13px; border-bottom: 1px solid #1f2229; padding-bottom: 10px; }
+.stat-row span { color: var(--text-muted); }
+.stat-row strong { font-weight: 600; }
+
+.info-actions { display: flex; flex-direction: column; gap: 10px; margin-top: auto; }
+.btn-dark { background-color: var(--input-bg); color: var(--text-main); border: 1px solid var(--panel-border); padding: 12px; border-radius: 8px; font-size: 11px; font-weight: 600; cursor: pointer; transition: 0.2s; }
+.btn-dark:hover { background-color: var(--panel-border); }
+
+.btn-orange { background-color: var(--accent-orange); color: white; border: none; padding: 12px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; transition: 0.2s; }
+.btn-orange:hover { background-color: var(--accent-orange-hover); }
