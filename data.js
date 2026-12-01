@@ -15,14 +15,70 @@ const TEMPLATES = {
   deal: { id: "deal", name: "сделка", text: "Фиксируйте сделку под фрапс, в случае обмана напишите жалобу на форум." }
 };
 
+// Теперь у каждого шага есть ответ игрока (playerReply), чтобы диалог был живым
 const SCENARIOS = [
-  { id: 1, title: "Помогите (игрок уехал)", playerMessage: "Помогите пожалуйста", correctSequence: ["start", "close"], explanation: "Игрок поблагодарил и уехал." },
-  { id: 2, title: "Обманули", playerMessage: "Меня обманули, помогите", correctSequence: ["start", "forumPlayer", "close"], explanation: "НРП обман." },
-  { id: 3, title: "Помогите 123 дм", playerMessage: "Помогите, 123 дм нарушает", correctSequence: ["start", "sp", "punished", "close"], explanation: "Слежка за нарушителем." },
-  { id: 4, title: "Он читер", playerMessage: "Он читер, сделайте что-нибудь", correctSequence: ["start", "askId", "sp", "noViolations", "close"], explanation: "Уточняем ID и следим." },
-  { id: 5, title: "Почините", playerMessage: "Почините машину пожалуйста", correctSequence: ["start", "repair", "close"], explanation: "Вызов механика." },
-  { id: 6, title: "Проблема (непонятно)", playerMessage: "У меня проблема", correctSequence: ["start", "whatHappened", "close"], explanation: "Уточняем детали." },
-  { id: 7, title: "Сделка", playerMessage: "Хочу проследить за сделкой", correctSequence: ["start", "deal", "close"], explanation: "Просит проследить сделку." },
-  { id: 8, title: "Недоволен админом", playerMessage: "Вы плохой админ, я недоволен", correctSequence: ["start", "forumDispleased", "close"], explanation: "Жалоба на администрацию." },
-  { id: 9, title: "Бред", playerMessage: "А какой сегодня курс доллара?", correctSequence: ["start", "offTopic", "close"], explanation: "Не по теме." }
+  { 
+    id: 1, 
+    title: "Помогите (игрок уехал)", 
+    playerMessage: "Помогите пожалуйста", 
+    steps: [
+      { correct: "start", playerReply: "Привет, помогите, я не знаю что делать." },
+      { correct: "whatHappened", playerReply: "Да у меня машина сломалась." },
+      { correct: "close", playerReply: "Спасибо, поехал!" }
+    ]
+  },
+  { 
+    id: 2, 
+    title: "Обманули", 
+    playerMessage: "Меня обманули, помогите", 
+    steps: [
+      { correct: "start", playerReply: "Он забрал деньги и убежал." },
+      { correct: "forumPlayer", playerReply: "Ага, понял, сейчас напишу." },
+      { correct: "close", playerReply: "Спасибо." }
+    ]
+  },
+  { 
+    id: 3, 
+    title: "Нарушитель", 
+    playerMessage: "Помогите, 123 дм нарушает", 
+    steps: [
+      { correct: "start", playerReply: "Он гоняет по встречке и бьет машины." },
+      { correct: "sp", playerReply: "Хорошо, жду." },
+      { correct: "punished", playerReply: "Спасибо, что наказали." },
+      { correct: "close", playerReply: "Приятной игры." }
+    ]
+  },
+  { 
+    id: 4, 
+    title: "Читер", 
+    playerMessage: "Он читер, сделайте что-нибудь", 
+    steps: [
+      { correct: "start", playerReply: "Летает по воздуху на машине." },
+      { correct: "askId", playerReply: "Айди 456, вроде." },
+      { correct: "sp", playerReply: "Ок, смотрю." },
+      { correct: "noViolations", playerReply: "Понял, напишу на форум." },
+      { correct: "close", playerReply: "Спасибо за помощь." }
+    ]
+  },
+  { 
+    id: 5, 
+    title: "Починить", 
+    playerMessage: "Почините машину пожалуйста", 
+    steps: [
+      { correct: "start", playerReply: "Она перевернулась." },
+      { correct: "repair", playerReply: "Сейчас вызову." },
+      { correct: "close", playerReply: "Спасибо, все работает." }
+    ]
+  },
+  { 
+    id: 6, 
+    title: "Бред", 
+    playerMessage: "Какой сегодня курс доллара?", 
+    steps: [
+      { correct: "start", playerReply: "Ну так что там с долларом?" },
+      { correct: "offTopic", playerReply: "Почему не по теме? Я просто спросил." },
+      { correct: "offTopic2", playerReply: "Ладно, понял." },
+      { correct: "close", playerReply: "Пока." }
+    ]
+  }
 ];
