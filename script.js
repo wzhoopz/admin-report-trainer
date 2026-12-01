@@ -3,12 +3,12 @@ const GOOGLE_SHEET_URL = "https://script.google.com/macros/s/AKfycbzQqg35X28boKA
 let currentNickname = "";
 let currentScenarioIndex = 0;
 let currentStepIndex = 0;
+let isFinished = false;
 
 function getRandomNickname() {
   return NICKNAMES[Math.floor(Math.random() * NICKNAMES.length)];
 }
 
-// ==== АВТОРИЗАЦИЯ ====
 document.addEventListener('DOMContentLoaded', () => {
   const btnLogin = document.getElementById('btn-login');
   const loginInput = document.getElementById('login-nickname');
@@ -33,7 +33,6 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 });
 
-// ==== ОТПРАВКА В ТАБЛИЦУ ====
 async function sendToGoogleSheets(scenarioTitle, status) {
   if (!GOOGLE_SHEET_URL) return;
   const payload = { nickname: currentNickname, scenario: scenarioTitle, isCorrect: status };
@@ -47,42 +46,34 @@ async function sendToGoogleSheets(scenarioTitle, status) {
   } catch (error) {}
 }
 
-// ==== ИНТЕРФЕЙС ====
 const chatArea = document.getElementById('chat-area');
 const inlineGrid = document.getElementById('inline-templates-grid');
 const drawer = document.getElementById('templates-drawer');
 const playerNameDisplay = document.getElementById('player-name-display');
 const playerIdDisplay = document.getElementById('player-id-display');
 
-// Кнопка "..." открывает панель со всеми шаблонами
 document.getElementById('btn-toggle-templates').onclick = () => {
+  if (isFinished) return;
   drawer.style.display = drawer.style.display === 'none' ? 'block' : 'none';
 };
 
-// Функция быстрой отправки для 3 кнопок внизу (Начало, Конец, Что случилось?)
-function quickSend(tplId) {
-  const tpl = TEMPLATES[tplId];
-  if(tpl) handleUserChoice(tpl);
-}
-
-// ==== ЛОГИКА ТРЕНАЖЁРА ====
 function startScenario(index) {
   if (index >= SCENARIOS.length) {
     chatArea.innerHTML = `<div class="message"><div class="msg-bubble"><div class="msg-info"><span class="msg-name">Система</span></div>Вы прошли все обращения! Нажмите "НАБЛЮДАТЬ" для перезапуска.</div></div>`;
     drawer.style.display = 'none';
+    isFinished = true;
     return;
   }
 
   const sc = SCENARIOS[index];
   currentScenarioIndex = index;
   currentStepIndex = 0;
+  isFinished = false;
   drawer.style.display = 'none';
 
-  // Обновляем левую панель (Репорт)
   chatArea.innerHTML = '';
   document.getElementById('report-id').textContent = Math.floor(100000 + Math.random() * 900000);
   
-  // Обновляем правую панель (Игрок)
   playerNameDisplay.textContent = getRandomNickname();
   playerIdDisplay.textContent = Math.floor(100000 + Math.random() * 900000);
   
@@ -117,34 +108,61 @@ function renderTemplates() {
   });
 }
 
-const PLAYER_ERROR_RESPONSES = ["Я вас не понял.", "Это не то, что мне нужно.", "Вы меня не так поняли.", "Что? Я не об этом."];
+// Случайные ответы, если админ ошибся с шаблоном
+const WRONG_ANSWERS = [
+  "Я вас не понял.",
+  "Я не об этом просил.",
+  "Вы меня не так поняли.",
+  "Что? Это мне не помогает.",
+  "Я не это имел в виду."
+];
 
 function handleUserChoice(tpl) {
+  if (isFinished) return;
+  
   const sc = SCENARIOS[currentScenarioIndex];
-  const correctId = sc.correctSequence[currentStepIndex];
+  const currentStep = sc.steps[currentStepIndex];
 
-  if (tpl.id === correctId) {
-    // Верный шаг
-    addMessageToChat('Вы (Админ)', tpl.text, true);
-    currentStepIndex++;
+  // Проверяем, правильный ли шаблон
+  if (tpl.id === currentStep.correct) {
     
-    if (currentStepIndex >= sc.correctSequence.length) {
-      // Конец сценария
-      sendToGoogleSheets(sc.title, "Успешно");
+    // Выводим сообщение админа
+    addMessageToChat('Вы (Админ)', tpl.text, true);
+
+    // Если это последний шаг
+    if (currentStepIndex === sc.steps.length - 1) {
       setTimeout(() => {
-        addMessageToChat(playerNameDisplay.textContent, "Спасибо, все понял!", false);
+        addMessageToChat(playerNameDisplay.textContent, currentStep.playerReply || "Спасибо!", false);
+        sendToGoogleSheets(sc.title, "Успешно завершено");
+        drawer.style.display = 'none';
+        
+        // Запускаем следующий сценарий через 3 секунды
+        setTimeout(() => { startScenario(currentScenarioIndex + 1); }, 3000);
       }, 800);
-      setTimeout(() => startScenario(currentScenarioIndex + 1), 3000);
+    } else {
+      // Если это промежуточный шаг, игрок отвечает и мы ждем следующий шаг
+      currentStepIndex++;
+      setTimeout(() => {
+        addMessageToChat(playerNameDisplay.textContent, currentStep.playerReply || "Хорошо.", false);
+      }, 800);
     }
+
   } else {
-    // Неверный шаг
-    const randomErr = PLAYER_ERROR_RESPONSES[Math.floor(Math.random() * PLAYER_ERROR_RESPONSES.length)];
-    addMessageToChat(playerNameDisplay.textContent, randomErr, false);
-    sendToGoogleSheets(sc.title, "Ошибка");
+    // Если шаблон неправильный — игрок просто пишет случайный ответ
+    const err = WRONG_ANSWERS[Math.floor(Math.random() * WRONG_ANSWERS.length)];
+    setTimeout(() => {
+      addMessageToChat(playerNameDisplay.textContent, err, false);
+    }, 800);
+    sendToGoogleSheets(sc.title, `Ошибка (нажал ${tpl.name})`);
   }
 }
 
-// Перезапуск
+// Биндер для кнопок внизу (Начало, Конец, Что случилось)
+function quickSend(tplId) {
+  const tpl = TEMPLATES[tplId];
+  if (tpl) handleUserChoice(tpl);
+}
+
 document.getElementById('btn-watch').onclick = () => startScenario(0);
 
 // Список очереди
