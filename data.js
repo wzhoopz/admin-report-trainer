@@ -23,7 +23,8 @@ const SCENARIOS = [
     id: 1, title: "Помогите (игрок уехал)", playerMessage: "Помогите пожалуйста", 
     steps: [
       { correct: "start", playerReply: "Привет, у меня колесо спустило." },
-      { correct: "close", playerReply: "Спасибо, я уже сам починил, поехал!" }
+      { correct: "questions", playerReply: "Нет, вопросов больше нет." },
+      { correct: "close", playerReply: "" }
     ]
   },
   { 
@@ -31,7 +32,7 @@ const SCENARIOS = [
     steps: [
       { correct: "start", playerReply: "Я дал ему 50к, а он скрылся." },
       { correct: "forumPlayer", playerReply: "Ага, понял, пойду писать на форум." },
-      { correct: "close", playerReply: "Спасибо за информацию." }
+      { correct: "close", playerReply: "" }
     ]
   },
   { 
@@ -40,7 +41,7 @@ const SCENARIOS = [
       { correct: "start", playerReply: "Он стреляет по всем без причины." },
       { correct: "sp", playerReply: "Хорошо, жду." },
       { correct: "punished", playerReply: "Спасибо, что разобрались." },
-      { correct: "close", playerReply: "Приятной игры." }
+      { correct: "close", playerReply: "" }
     ]
   },
   { 
@@ -50,7 +51,7 @@ const SCENARIOS = [
       { correct: "askId", playerReply: "Айди 456 вроде, точно не помню." },
       { correct: "sp", playerReply: "Ок, смотрю за ним." },
       { correct: "noViolations", playerReply: "Понял, напишу на форум с видео." },
-      { correct: "close", playerReply: "Спасибо за помощь." }
+      { correct: "close", playerReply: "" }
     ]
   },
   { 
@@ -58,7 +59,7 @@ const SCENARIOS = [
     steps: [
       { correct: "start", playerReply: "Она перевернулась на трассе." },
       { correct: "repair", playerReply: "Сейчас вызову механика." },
-      { correct: "close", playerReply: "Спасибо, все работает." }
+      { correct: "close", playerReply: "" }
     ]
   },
   { 
@@ -67,7 +68,7 @@ const SCENARIOS = [
       { correct: "start", playerReply: "Ну так что там с долларом?" },
       { correct: "offTopic", playerReply: "Почему не по теме? Я просто спросил." },
       { correct: "offTopic2", playerReply: "Ладно, понял." },
-      { correct: "close", playerReply: "Пока." }
+      { correct: "close", playerReply: "" }
     ]
   },
   { 
@@ -75,7 +76,7 @@ const SCENARIOS = [
     steps: [
       { correct: "start", playerReply: "Он обещал перевести, но кинул." },
       { correct: "deal", playerReply: "Ага, нужно было фрапсить..." },
-      { correct: "close", playerReply: "Понял." }
+      { correct: "close", playerReply: "" }
     ]
   },
   { 
@@ -83,7 +84,7 @@ const SCENARIOS = [
     steps: [
       { correct: "start", playerReply: "Я ничего не нарушал!" },
       { correct: "forumDispleased", playerReply: "Ладно, напишу жалобу." },
-      { correct: "close", playerReply: "До свидания." }
+      { correct: "close", playerReply: "" }
     ]
   },
   { 
@@ -91,7 +92,7 @@ const SCENARIOS = [
     steps: [
       { correct: "start", playerReply: "Я с грузом, не могу выбраться." },
       { correct: "spawn", playerReply: "Спасибо!" },
-      { correct: "close", playerReply: "Поехал дальше." }
+      { correct: "close", playerReply: "" }
     ]
   },
   { 
@@ -99,7 +100,7 @@ const SCENARIOS = [
     steps: [
       { correct: "start", playerReply: "Упал с моста." },
       { correct: "spawn", playerReply: "Спасибо, что вытащили." },
-      { correct: "close", playerReply: "Приятной игры." }
+      { correct: "close", playerReply: "" }
     ]
   },
   { 
@@ -108,7 +109,7 @@ const SCENARIOS = [
       { correct: "start", playerReply: "Пишет всякие гадости." },
       { correct: "sp", playerReply: "Смотрю." },
       { correct: "punished", playerReply: "Спасибо, заблокировали." },
-      { correct: "close", playerReply: "Хорошего дня." }
+      { correct: "close", playerReply: "" }
     ]
   },
   { 
@@ -116,7 +117,7 @@ const SCENARIOS = [
     steps: [
       { correct: "start", playerReply: "Спасибо за помощь." },
       { correct: "questions", playerReply: "Нет, вопросов больше нет." },
-      { correct: "close", playerReply: "До свидания." }
+      { correct: "close", playerReply: "" }
     ]
   }
 ];
