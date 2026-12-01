@@ -42,7 +42,7 @@
           <div class="chat-actions">
             <span class="badge in-work">В работе</span>
             <button class="btn-outline" id="btn-queue">СПИСОК ОЧЕРЕДИ</button>
-            <button class="btn-outline" onclick="startScenario(currentScenarioIndex + 1)">ЗАКРЫТЬ ОБРАЩЕНИЕ</button>
+            <button class="btn-outline" id="btn-close-report">ЗАКРЫТЬ ОБРАЩЕНИЕ</button>
           </div>
         </div>
 
@@ -50,14 +50,13 @@
 
         <div class="chat-input-area">
           
-          <!-- ВЫДВИЖНАЯ ПАНЕЛЬ С 12 ШАБЛОНАМИ -->
+          <!-- ВЫДВИЖНАЯ ПАНЕЛЬ СО ВСЕМИ ШАБЛОНАМИ -->
           <div id="templates-drawer" style="display: none; margin-bottom: 10px; background: var(--input-bg); padding: 15px; border-radius: 8px; border: 1px solid var(--panel-border);">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
               <span style="font-size: 13px; color: var(--text-muted); font-weight: 600;">ДОСТУПНЫЕ ШАБЛОНЫ</span>
-              <button id="btn-undo-step" class="btn-outline" style="padding: 4px 10px; font-size: 10px;">ОТМЕНИТЬ ШАГ</button>
             </div>
             <div id="inline-templates-grid" class="templates-grid" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; max-height: 200px; overflow-y: auto;">
-              <!-- Кнопки шаблонов -->
+              <!-- Кнопки шаблонов генерируются в JS -->
             </div>
           </div>
 
