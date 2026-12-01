@@ -2,8 +2,11 @@ const GOOGLE_SHEET_URL = "https://script.google.com/macros/s/AKfycbzQqg35X28boKA
 
 let currentNickname = "";
 let currentScenarioIndex = 0;
-let currentStepIndex = 0; // На каком шаге диалога мы находимся
-let isFinished = false;
+let currentStepIndex = 0;
+
+function getRandomNickname() {
+  return NICKNAMES[Math.floor(Math.random() * NICKNAMES.length)];
+}
 
 // ==== АВТОРИЗАЦИЯ ====
 document.addEventListener('DOMContentLoaded', () => {
@@ -31,14 +34,9 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 // ==== ОТПРАВКА В ТАБЛИЦУ ====
-async function sendToGoogleSheets(scenarioTitle, isCorrect) {
+async function sendToGoogleSheets(scenarioTitle, status) {
   if (!GOOGLE_SHEET_URL) return;
-  const payload = {
-    nickname: currentNickname,
-    scenario: scenarioTitle,
-    isCorrect: isCorrect ? "Прошел" : "Ошибся"
-  };
-
+  const payload = { nickname: currentNickname, scenario: scenarioTitle, isCorrect: status };
   try {
     await fetch(GOOGLE_SHEET_URL, {
       method: 'POST',
@@ -46,64 +44,49 @@ async function sendToGoogleSheets(scenarioTitle, isCorrect) {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload)
     });
-  } catch (error) {
-    console.error("Ошибка:", error);
-  }
+  } catch (error) {}
 }
 
-// ==== ЛОГИКА ТРЕНАЖЁРА ====
+// ==== ИНТЕРФЕЙС ====
 const chatArea = document.getElementById('chat-area');
 const inlineGrid = document.getElementById('inline-templates-grid');
 const drawer = document.getElementById('templates-drawer');
-const stepTitle = document.getElementById('step-title');
+const playerNameDisplay = document.getElementById('player-name-display');
+const playerIdDisplay = document.getElementById('player-id-display');
 
+// Кнопка "..." открывает панель со всеми шаблонами
 document.getElementById('btn-toggle-templates').onclick = () => {
-  if (isFinished) return;
   drawer.style.display = drawer.style.display === 'none' ? 'block' : 'none';
 };
 
-document.getElementById('btn-undo-step').onclick = () => {
-  if (isFinished || currentStepIndex === 0) return;
-  // Удаляем последнее сообщение админа из чата
-  const msgs = chatArea.querySelectorAll('.message.admin');
-  if (msgs.length > 0) {
-    msgs[msgs.length - 1].remove();
-  }
-  currentStepIndex--;
-  updateStepTitle();
-  renderTemplates();
-};
+// Функция быстрой отправки для 3 кнопок внизу (Начало, Конец, Что случилось?)
+function quickSend(tplId) {
+  const tpl = TEMPLATES[tplId];
+  if(tpl) handleUserChoice(tpl);
+}
 
-// Запуск нового обращения (очищает чат)
+// ==== ЛОГИКА ТРЕНАЖЁРА ====
 function startScenario(index) {
   if (index >= SCENARIOS.length) {
-    chatArea.innerHTML = `
-      <div class="message">
-        <div class="msg-avatar">👤</div>
-        <div class="msg-bubble">
-          <div class="msg-info"><span class="msg-name">Система</span></div>
-          Поздравляем! Вы прошли все обращения. Нажмите «НАЧАТЬ ТРЕНАЖЁР» справа, чтобы начать заново.
-        </div>
-      </div>`;
+    chatArea.innerHTML = `<div class="message"><div class="msg-bubble"><div class="msg-info"><span class="msg-name">Система</span></div>Вы прошли все обращения! Нажмите "НАБЛЮДАТЬ" для перезапуска.</div></div>`;
     drawer.style.display = 'none';
-    isFinished = true;
     return;
   }
 
   const sc = SCENARIOS[index];
   currentScenarioIndex = index;
   currentStepIndex = 0;
-  isFinished = false;
   drawer.style.display = 'none';
 
-  // ОЧИЩАЕМ ЧАТ (новое окно)
+  // Обновляем левую панель (Репорт)
   chatArea.innerHTML = '';
+  document.getElementById('report-id').textContent = Math.floor(100000 + Math.random() * 900000);
   
-  // Пишем сообщение от игрока
-  addMessageToChat('Игрок', sc.playerMessage, false);
+  // Обновляем правую панель (Игрок)
+  playerNameDisplay.textContent = getRandomNickname();
+  playerIdDisplay.textContent = Math.floor(100000 + Math.random() * 900000);
   
-  // Показываем шаблоны для первого шага
-  updateStepTitle();
+  addMessageToChat(playerNameDisplay.textContent, sc.playerMessage, false);
   renderTemplates();
 }
 
@@ -116,10 +99,7 @@ function addMessageToChat(author, text, isAdmin = true) {
   msgDiv.innerHTML = `
     <div class="msg-avatar">${isAdmin ? 'A' : '👤'}</div>
     <div class="msg-bubble">
-      <div class="msg-info">
-        <span class="msg-name">${author}</span>
-        <span class="msg-time">${timeStr}</span>
-      </div>
+      <div class="msg-info"><span class="msg-name">${author}</span><span class="msg-time">${timeStr}</span></div>
       ${text}
     </div>
   `;
@@ -127,56 +107,60 @@ function addMessageToChat(author, text, isAdmin = true) {
   chatArea.scrollTop = chatArea.scrollHeight;
 }
 
-function updateStepTitle() {
-  stepTitle.textContent = `Шаг ${currentStepIndex + 1} (выберите ответ)`;
-}
-
 function renderTemplates() {
   inlineGrid.innerHTML = '';
   Object.values(TEMPLATES).forEach(tpl => {
     const btn = document.createElement('button');
-    btn.className = 'btn-quick';
-    btn.style.margin = '2px';
     btn.textContent = tpl.name;
     btn.onclick = () => handleUserChoice(tpl);
     inlineGrid.appendChild(btn);
   });
 }
 
-// Обработка нажатия на шаблон
+const PLAYER_ERROR_RESPONSES = ["Я вас не понял.", "Это не то, что мне нужно.", "Вы меня не так поняли.", "Что? Я не об этом."];
+
 function handleUserChoice(tpl) {
-  if (isFinished) return;
-  
   const sc = SCENARIOS[currentScenarioIndex];
   const correctId = sc.correctSequence[currentStepIndex];
 
   if (tpl.id === correctId) {
-    // ОТВЕТ ВЕРНЫЙ
+    // Верный шаг
     addMessageToChat('Вы (Админ)', tpl.text, true);
     currentStepIndex++;
     
-    // Если это был последний шаг
     if (currentStepIndex >= sc.correctSequence.length) {
-      drawer.style.display = 'none';
-      sendToGoogleSheets(sc.title, true);
-      
-      // Ждем 2 секунды и запускаем новый сценарий (новое окно)
+      // Конец сценария
+      sendToGoogleSheets(sc.title, "Успешно");
       setTimeout(() => {
-        startScenario(currentScenarioIndex + 1);
-      }, 2000);
-      
-    } else {
-      // Иначе готовим следующий шаг
-      updateStepTitle();
+        addMessageToChat(playerNameDisplay.textContent, "Спасибо, все понял!", false);
+      }, 800);
+      setTimeout(() => startScenario(currentScenarioIndex + 1), 3000);
     }
   } else {
-    // ОТВЕТ НЕВЕРНЫЙ
-    addMessageToChat('Система', '❌ Ошибка! Этот шаблон здесь не подходит. Попробуйте другой.', false);
-    sendToGoogleSheets(sc.title, false);
+    // Неверный шаг
+    const randomErr = PLAYER_ERROR_RESPONSES[Math.floor(Math.random() * PLAYER_ERROR_RESPONSES.length)];
+    addMessageToChat(playerNameDisplay.textContent, randomErr, false);
+    sendToGoogleSheets(sc.title, "Ошибка");
   }
 }
 
-// Кнопка сброса/старта справа
-document.getElementById('btn-watch').onclick = () => {
-  startScenario(0);
+// Перезапуск
+document.getElementById('btn-watch').onclick = () => startScenario(0);
+
+// Список очереди
+const queueModal = document.getElementById('queue-modal');
+const queueList = document.getElementById('queue-list');
+document.getElementById('btn-queue').onclick = () => {
+  queueList.innerHTML = '';
+  SCENARIOS.forEach((sc, idx) => {
+    const btn = document.createElement('button');
+    btn.className = 'btn-dark';
+    btn.style.textAlign = 'left';
+    btn.style.padding = '15px';
+    btn.innerHTML = `<strong>Жалоба №${1000 + idx}</strong><br><span style="color:var(--text-muted); font-size: 11px;">${sc.title}</span>`;
+    btn.onclick = () => { queueModal.style.display = 'none'; startScenario(idx); };
+    queueList.appendChild(btn);
+  });
+  queueModal.style.display = 'flex';
 };
+document.getElementById('btn-close-queue').onclick = () => queueModal.style.display = 'none';
