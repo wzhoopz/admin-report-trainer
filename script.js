@@ -10,7 +10,6 @@ function getRandomNickname() {
   return NICKNAMES[Math.floor(Math.random() * NICKNAMES.length)];
 }
 
-// ==== АВТОРИЗАЦИЯ ====
 document.addEventListener('DOMContentLoaded', () => {
   const btnLogin = document.getElementById('btn-login');
   const loginInput = document.getElementById('login-nickname');
@@ -19,11 +18,9 @@ document.addEventListener('DOMContentLoaded', () => {
     btnLogin.addEventListener('click', () => {
       const nick = loginInput.value.trim();
       if (!nick) return alert("Введите никнейм!");
-      
       currentNickname = nick;
       document.getElementById('login-screen').style.display = 'none';
       document.getElementById('main-app').style.display = 'flex';
-      
       startScenario(0);
     });
   }
@@ -61,10 +58,9 @@ document.getElementById('btn-toggle-templates').onclick = () => {
   drawer.style.display = drawer.style.display === 'none' ? 'block' : 'none';
 };
 
-// ==== ЛОГИКА ТРЕНАЖЁРА ====
 function startScenario(index) {
   if (index >= SCENARIOS.length) {
-    chatArea.innerHTML = `<div class="message"><div class="msg-bubble"><div class="msg-info"><span class="msg-name">Система</span></div>Вы прошли все обращения! Нажмите "НАБЛЮДАТЬ" для перезапуска.</div></div>`;
+    chatArea.innerHTML = `<div class="message"><div class="msg-bubble"><div class="msg-info"><span class="msg-name">Система</span></div>Вы прошли все обращения!</div></div>`;
     drawer.style.display = 'none';
     isFinished = true;
     return;
@@ -88,7 +84,7 @@ function startScenario(index) {
 }
 
 function addMessageToChat(author, text, isAdmin = true) {
-  if (!text) return; // Не пишем пустые сообщения
+  if (!text) return;
   const msgDiv = document.createElement('div');
   msgDiv.className = `message ${isAdmin ? 'admin' : ''}`;
   const now = new Date();
@@ -115,7 +111,7 @@ function renderTemplates() {
   });
 }
 
-const WRONG_ANSWERS = ["Я вас не понял.", "Я не об этом просил.", "Вы меня не так поняли.", "Что? Это мне не помогает.", "Я не это имел в виду."];
+const WRONG_ANSWERS = ["Я вас не понял.", "Я не об этом просил.", "Вы меня не так поняли."];
 
 function handleUserChoice(tpl) {
   if (isFinished) return;
@@ -125,14 +121,10 @@ function handleUserChoice(tpl) {
 
   if (tpl.id === currentStep.correct) {
     addMessageToChat('Вы (Админ)', tpl.text, true);
-
     if (currentStepIndex === sc.steps.length - 1) {
       isReadyToClose = true;
       setTimeout(() => {
-        // Если у последнего шага есть ответ, выводим его, если нет — просто закрываем
-        if(currentStep.playerReply) {
-          addMessageToChat(playerNameDisplay.textContent, currentStep.playerReply, false);
-        }
+        if(currentStep.playerReply) addMessageToChat(playerNameDisplay.textContent, currentStep.playerReply, false);
         drawer.style.display = 'none';
       }, 800);
     } else {
@@ -143,14 +135,11 @@ function handleUserChoice(tpl) {
     }
   } else {
     const err = WRONG_ANSWERS[Math.floor(Math.random() * WRONG_ANSWERS.length)];
-    setTimeout(() => {
-      addMessageToChat(playerNameDisplay.textContent, err, false);
-    }, 800);
+    setTimeout(() => { addMessageToChat(playerNameDisplay.textContent, err, false); }, 800);
     sendToGoogleSheets(sc.title, `Ошибка (нажал ${tpl.name})`);
   }
 }
 
-// ==== РУЧНОЙ ВВОД ТЕКСТА ====
 function handleManualInput() {
   const text = msgInput.value.trim();
   if (!text || isFinished) return;
@@ -159,10 +148,8 @@ function handleManualInput() {
   const currentStep = sc.steps[currentStepIndex];
   const correctTemplate = TEMPLATES[currentStep.correct];
 
-  // Проверяем, совпадает ли введенный текст с правильным шаблоном (без учета регистра)
   const isCorrect = text.toLowerCase() === correctTemplate.text.toLowerCase() || text.toLowerCase() === correctTemplate.name.toLowerCase();
 
-  // Отправляем в чат то, что написал пользователь
   addMessageToChat('Вы (Админ)', text, true);
   msgInput.value = '';
 
@@ -170,9 +157,7 @@ function handleManualInput() {
     if (currentStepIndex === sc.steps.length - 1) {
       isReadyToClose = true;
       setTimeout(() => {
-        if(currentStep.playerReply) {
-          addMessageToChat(playerNameDisplay.textContent, currentStep.playerReply, false);
-        }
+        if(currentStep.playerReply) addMessageToChat(playerNameDisplay.textContent, currentStep.playerReply, false);
         drawer.style.display = 'none';
       }, 800);
     } else {
@@ -183,10 +168,8 @@ function handleManualInput() {
     }
   } else {
     const err = WRONG_ANSWERS[Math.floor(Math.random() * WRONG_ANSWERS.length)];
-    setTimeout(() => {
-      addMessageToChat(playerNameDisplay.textContent, err, false);
-    }, 800);
-    sendToGoogleSheets(sc.title, `Ошибка (ввел вручную: ${text})`);
+    setTimeout(() => { addMessageToChat(playerNameDisplay.textContent, err, false); }, 800);
+    sendToGoogleSheets(sc.title, `Ошибка (ввел: ${text})`);
   }
 }
 
@@ -195,13 +178,11 @@ msgInput.addEventListener('keypress', (e) => {
   if (e.key === 'Enter') handleManualInput();
 });
 
-// ==== РАБОТА КНОПКИ ЗАКРЫТИЯ ОБРАЩЕНИЯ ====
 document.getElementById('btn-close-report').onclick = () => {
   if (!isReadyToClose) {
-    alert("Вы еще не завершили диалог! Ответьте на все сообщения игрока, чтобы закрыть обращение.");
+    alert("Вы еще не завершили диалог!");
     return;
   }
-  
   sendToGoogleSheets(SCENARIOS[currentScenarioIndex].title, "Успешно закрыто");
   startScenario(currentScenarioIndex + 1);
 };
@@ -213,7 +194,6 @@ function quickSend(tplId) {
 
 document.getElementById('btn-watch').onclick = () => startScenario(0);
 
-// ==== СПИСОК ОЧЕРЕДИ ====
 const queueModal = document.getElementById('queue-modal');
 const queueList = document.getElementById('queue-list');
 document.getElementById('btn-queue').onclick = () => {
